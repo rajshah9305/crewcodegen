@@ -27,7 +27,7 @@ export class CerebrasService {
           { role: "system", content: systemPrompt },
           { role: "user", content: userPrompt }
         ],
-        model: "llama-3.1-70b",
+        model: "llama3.1-70b",
         max_tokens: 32768,
         temperature: 0.6,
         top_p: 0.9

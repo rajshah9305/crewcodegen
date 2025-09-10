@@ -62,14 +62,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // API Routes
   app.post('/api/generate', async (req, res) => {
     try {
-      const { requirements, framework, language } = insertJobSchema.parse(req.body);
+      const validatedData = insertJobSchema.parse(req.body);
       
-      // Create new job
-      const job = await storage.createJob({ requirements, framework, language });
+      // Create new job with all required fields
+      const job = await storage.createJob(validatedData);
       
       // Start code generation asynchronously
       setImmediate(() => {
-        crewAISimulator.startCodeGeneration(job.id, requirements, framework, language);
+        crewAISimulator.startCodeGeneration(job.id, validatedData.requirements, validatedData.framework, validatedData.language);
       });
 
       res.json({
