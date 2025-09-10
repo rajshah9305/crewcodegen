@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
 import { useWebSocket } from '@/hooks/useWebSocket';
 import RequirementsInput from '@/components/RequirementsInput';
 import WorkflowVisualizer from '@/components/WorkflowVisualizer';
@@ -22,26 +22,7 @@ export default function Home() {
   const [activeFile, setActiveFile] = useState<string>('main.py');
   const [isGenerating, setIsGenerating] = useState(false);
 
-  const { connectionStatus, lastMessage } = useWebSocket({
-    onMessage: handleWebSocketMessage,
-    onConnect: () => {
-      toast({
-        title: "Connected",
-        description: "WebSocket connection established",
-      });
-    },
-    onDisconnect: () => {
-      toast({
-        title: "Disconnected",
-        description: "WebSocket connection lost. Attempting to reconnect...",
-        variant: "destructive",
-      });
-    },
-    reconnectInterval: 5000, // Increase from 3s to 5s
-    maxReconnectAttempts: 3  // Reduce from 5 to 3
-  });
-
-  function handleWebSocketMessage(message: WebSocketMessage) {
+  const handleWebSocketMessage = useCallback((message: WebSocketMessage) => {
     switch (message.type) {
       case 'task_update':
         setTasks(prev => prev.map(task => 
@@ -100,7 +81,30 @@ export default function Home() {
         console.log('Connection status:', message.data);
         break;
     }
-  }
+  }, [currentJob, activeFile, generatedCode, toast]);
+
+  const onConnect = useCallback(() => {
+    toast({
+      title: "Connected",
+      description: "WebSocket connection established",
+    });
+  }, [toast]);
+
+  const onDisconnect = useCallback(() => {
+    toast({
+      title: "Disconnected",
+      description: "WebSocket connection lost. Attempting to reconnect...",
+      variant: "destructive",
+    });
+  }, [toast]);
+
+  const { connectionStatus, lastMessage } = useWebSocket({
+    onMessage: handleWebSocketMessage,
+    onConnect,
+    onDisconnect,
+    reconnectInterval: 5000, // Increase from 3s to 5s
+    maxReconnectAttempts: 3  // Reduce from 5 to 3
+  });
 
   const handleStartGeneration = async (requirements: string, framework: string, language: string) => {
     try {

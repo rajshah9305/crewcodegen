@@ -28,6 +28,10 @@ export function useWebSocket(options: UseWebSocketOptions = {}) {
   const reconnectTimeoutRef = useRef<NodeJS.Timeout>();
   const clientId = useRef<string>();
 
+  // Store the latest callback functions in refs to avoid stale closures
+  const optionsRef = useRef(options);
+  optionsRef.current = options;
+
   const generateClientId = useCallback(() => {
     return Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
   }, []);
@@ -63,14 +67,14 @@ export function useWebSocket(options: UseWebSocketOptions = {}) {
         console.log('WebSocket connected successfully');
         setConnectionStatus('connected');
         reconnectAttempts.current = 0;
-        onConnect?.();
+        optionsRef.current.onConnect?.();
       };
 
       ws.current.onmessage = (event) => {
         try {
           const message: WebSocketMessage = JSON.parse(event.data);
           setLastMessage(message);
-          onMessage?.(message);
+          optionsRef.current.onMessage?.(message);
         } catch (error) {
           console.error('Error parsing WebSocket message:', error);
         }
@@ -80,13 +84,14 @@ export function useWebSocket(options: UseWebSocketOptions = {}) {
         console.log('WebSocket disconnected, code:', event.code, 'reason:', event.reason);
         setConnectionStatus('disconnected');
         ws.current = null;
-        onDisconnect?.();
+        optionsRef.current.onDisconnect?.();
         
         // Only reconnect if it wasn't a clean close and we haven't exceeded attempts
-        if (event.code !== 1000 && reconnectAttempts.current < maxReconnectAttempts) {
+        if (event.code !== 1000 && reconnectAttempts.current < (optionsRef.current.maxReconnectAttempts || 5)) {
           reconnectAttempts.current++;
-          const delay = Math.min(reconnectInterval * Math.pow(2, reconnectAttempts.current - 1), 30000);
-          console.log(`Attempting to reconnect (${reconnectAttempts.current}/${maxReconnectAttempts}) in ${delay}ms...`);
+          const interval = optionsRef.current.reconnectInterval || 3000;
+          const delay = Math.min(interval * Math.pow(2, reconnectAttempts.current - 1), 30000);
+          console.log(`Attempting to reconnect (${reconnectAttempts.current}/${optionsRef.current.maxReconnectAttempts || 5}) in ${delay}ms...`);
           
           reconnectTimeoutRef.current = setTimeout(() => {
             connect();
@@ -97,14 +102,14 @@ export function useWebSocket(options: UseWebSocketOptions = {}) {
       ws.current.onerror = (error) => {
         console.error('WebSocket error:', error);
         setConnectionStatus('error');
-        onError?.(error);
+        optionsRef.current.onError?.(error);
       };
 
     } catch (error) {
       console.error('Error creating WebSocket connection:', error);
       setConnectionStatus('error');
     }
-  }, [onConnect, onDisconnect, onError, onMessage, reconnectInterval, maxReconnectAttempts, generateClientId]);
+  }, [generateClientId]);
 
   const disconnect = useCallback(() => {
     if (reconnectTimeoutRef.current) {
@@ -131,9 +136,18 @@ export function useWebSocket(options: UseWebSocketOptions = {}) {
     connect();
 
     return () => {
-      disconnect();
+      if (reconnectTimeoutRef.current) {
+        clearTimeout(reconnectTimeoutRef.current);
+      }
+      
+      if (ws.current) {
+        ws.current.close(1000); // Clean close
+        ws.current = null;
+      }
+      
+      setConnectionStatus('disconnected');
     };
-  }, [connect, disconnect]);
+  }, []); // Empty dependency array to run only once on mount
 
   return {
     connectionStatus,
