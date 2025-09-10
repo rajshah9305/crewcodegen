@@ -1,7 +1,13 @@
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import type { CodeGenerationJob } from '@shared/schema';
-import { Activity, Clock, MessageSquare, CheckCircle2, AlertCircle, Zap } from 'lucide-react';
+import { Badge } from "@/components/ui/badge";
+import type { CodeGenerationJob } from "@shared/schema";
+import {
+  Activity,
+  AlertCircle,
+  CheckCircle2,
+  Clock,
+  MessageSquare,
+  Zap,
+} from "lucide-react";
 
 interface SystemMetricsProps {
   connectionStatus: string;
@@ -10,11 +16,11 @@ interface SystemMetricsProps {
   messagesCount: number;
 }
 
-export default function SystemMetrics({ 
-  connectionStatus, 
-  currentJob, 
-  tasksCount, 
-  messagesCount 
+export default function SystemMetrics({
+  connectionStatus,
+  currentJob,
+  tasksCount,
+  messagesCount,
 }: SystemMetricsProps) {
   const formatDuration = (startTime: Date | string) => {
     const now = new Date();
@@ -22,29 +28,29 @@ export default function SystemMetrics({
     const diff = Math.floor((now.getTime() - start.getTime()) / 1000);
     const minutes = Math.floor(diff / 60);
     const seconds = diff % 60;
-    return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+    return `${minutes}:${seconds.toString().padStart(2, "0")}`;
   };
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'completed':
-        return 'bg-secondary/20 text-secondary';
-      case 'running':
-        return 'bg-accent/20 text-accent';
-      case 'failed':
-        return 'bg-destructive/20 text-destructive';
+      case "completed":
+        return "bg-secondary/20 text-secondary";
+      case "running":
+        return "bg-accent/20 text-accent";
+      case "failed":
+        return "bg-destructive/20 text-destructive";
       default:
-        return 'bg-muted text-muted-foreground';
+        return "bg-muted text-muted-foreground";
     }
   };
 
   const getStatusIcon = (status: string) => {
     switch (status) {
-      case 'completed':
+      case "completed":
         return <CheckCircle2 className="h-4 w-4" />;
-      case 'running':
+      case "running":
         return <Activity className="h-4 w-4 animate-pulse" />;
-      case 'failed':
+      case "failed":
         return <AlertCircle className="h-4 w-4" />;
       default:
         return <Clock className="h-4 w-4" />;
@@ -52,135 +58,167 @@ export default function SystemMetrics({
   };
 
   return (
-    <div className="mt-8">
-      <h3 className="text-lg font-semibold mb-4 flex items-center">
-        <Activity className="text-primary mr-2 h-5 w-5" />
-        System Metrics
-      </h3>
-      
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Connection Status */}
-        <Card>
-          <CardHeader className="pb-2">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-medium">Connection</span>
-              <Zap className={`h-4 w-4 ${
-                connectionStatus === 'connected' ? 'text-secondary' : 'text-destructive'
-              }`} />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <Badge 
-              data-testid="badge-connection"
-              className={
-                connectionStatus === 'connected'
-                  ? 'bg-secondary/20 text-secondary'
-                  : 'bg-destructive/20 text-destructive'
-              }
-            >
-              {connectionStatus === 'connected' ? 'Connected' : 'Disconnected'}
-            </Badge>
-          </CardContent>
-        </Card>
+    <div className="space-y-6">
+      <div className="bg-black/20 backdrop-blur-xl rounded-2xl border border-white/10 p-6">
+        <h3 className="text-xl font-bold mb-6 flex items-center text-white">
+          <Activity className="text-purple-400 mr-3 h-6 w-6" />
+          System Metrics
+        </h3>
 
-        {/* Current Job Status */}
-        <Card>
-          <CardHeader className="pb-2">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-medium">Job Status</span>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Connection Status */}
+          <div className="bg-gradient-to-r from-white/5 to-white/10 rounded-xl p-6 border border-white/10">
+            <div className="flex items-center justify-between mb-4">
+              <span className="text-lg font-semibold text-white">
+                Connection
+              </span>
+              <Zap
+                className={`h-6 w-6 ${
+                  connectionStatus === "connected"
+                    ? "text-green-400"
+                    : "text-red-400"
+                }`}
+              />
+            </div>
+            <Badge
+              data-testid="badge-connection"
+              className={`px-4 py-2 text-sm font-semibold ${
+                connectionStatus === "connected"
+                  ? "bg-green-500/20 text-green-300 border-green-500/30"
+                  : "bg-red-500/20 text-red-300 border-red-500/30"
+              }`}
+            >
+              {connectionStatus === "connected" ? "Live" : "Offline"}
+            </Badge>
+          </div>
+
+          {/* Current Job Status */}
+          <div className="bg-gradient-to-r from-white/5 to-white/10 rounded-xl p-6 border border-white/10">
+            <div className="flex items-center justify-between mb-4">
+              <span className="text-lg font-semibold text-white">
+                Job Status
+              </span>
               {currentJob && getStatusIcon(currentJob.status)}
             </div>
-          </CardHeader>
-          <CardContent>
             {currentJob ? (
-              <div className="space-y-2">
-                <Badge 
+              <div className="space-y-3">
+                <Badge
                   data-testid="badge-job-status"
-                  className={getStatusColor(currentJob.status)}
+                  className={`px-4 py-2 text-sm font-semibold ${
+                    currentJob.status === "completed"
+                      ? "bg-green-500/20 text-green-300 border-green-500/30"
+                      : currentJob.status === "running"
+                      ? "bg-blue-500/20 text-blue-300 border-blue-500/30"
+                      : currentJob.status === "failed"
+                      ? "bg-red-500/20 text-red-300 border-red-500/30"
+                      : "bg-white/20 text-white/60 border-white/30"
+                  }`}
                 >
-                  {currentJob.status.charAt(0).toUpperCase() + currentJob.status.slice(1)}
+                  {currentJob.status.charAt(0).toUpperCase() +
+                    currentJob.status.slice(1)}
                 </Badge>
-                {currentJob.status === 'running' && (
-                  <div className="text-xs text-muted-foreground">
-                    Running for {currentJob.createdAt && formatDuration(currentJob.createdAt)}
+                {currentJob.status === "running" && (
+                  <div className="text-sm text-white/70">
+                    Running for{" "}
+                    {currentJob.createdAt &&
+                      formatDuration(currentJob.createdAt)}
                   </div>
                 )}
               </div>
             ) : (
-              <span data-testid="text-no-job" className="text-sm text-muted-foreground">No active job</span>
+              <span data-testid="text-no-job" className="text-sm text-white/60">
+                No active job
+              </span>
             )}
-          </CardContent>
-        </Card>
+          </div>
 
-        {/* Tasks Count */}
-        <Card>
-          <CardHeader className="pb-2">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-medium">Active Tasks</span>
-              <CheckCircle2 className="h-4 w-4 text-muted-foreground" />
+          {/* Tasks Count */}
+          <div className="bg-gradient-to-r from-white/5 to-white/10 rounded-xl p-6 border border-white/10">
+            <div className="flex items-center justify-between mb-4">
+              <span className="text-lg font-semibold text-white">
+                Active Tasks
+              </span>
+              <CheckCircle2 className="h-6 w-6 text-blue-400" />
             </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold" data-testid="text-tasks-count">
+            <div
+              className="text-3xl font-bold text-white mb-2"
+              data-testid="text-tasks-count"
+            >
               {tasksCount}
             </div>
-            <div className="text-xs text-muted-foreground">
-              {tasksCount === 1 ? 'task' : 'tasks'} in pipeline
+            <div className="text-sm text-white/70">
+              {tasksCount === 1 ? "task" : "tasks"} in pipeline
             </div>
-          </CardContent>
-        </Card>
+          </div>
 
-        {/* Messages Count */}
-        <Card>
-          <CardHeader className="pb-2">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-medium">Agent Messages</span>
-              <MessageSquare className="h-4 w-4 text-muted-foreground" />
+          {/* Messages Count */}
+          <div className="bg-gradient-to-r from-white/5 to-white/10 rounded-xl p-6 border border-white/10">
+            <div className="flex items-center justify-between mb-4">
+              <span className="text-lg font-semibold text-white">
+                Agent Messages
+              </span>
+              <MessageSquare className="h-6 w-6 text-purple-400" />
             </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold" data-testid="text-messages-count">
+            <div
+              className="text-3xl font-bold text-white mb-2"
+              data-testid="text-messages-count"
+            >
               {messagesCount}
             </div>
-            <div className="text-xs text-muted-foreground">
-              {messagesCount === 1 ? 'message' : 'messages'} exchanged
+            <div className="text-sm text-white/70">
+              {messagesCount === 1 ? "message" : "messages"} exchanged
             </div>
-          </CardContent>
-        </Card>
-      </div>
+          </div>
+        </div>
 
-      {/* Additional Job Details */}
-      {currentJob && (
-        <Card className="mt-4">
-          <CardHeader>
-            <h4 className="font-medium">Current Project Details</h4>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-              <div>
-                <span className="text-muted-foreground">Framework:</span>
-                <div data-testid="text-framework" className="font-medium">{currentJob.framework}</div>
+        {/* Additional Job Details */}
+        {currentJob && (
+          <div className="bg-black/20 backdrop-blur-xl rounded-2xl border border-white/10 p-6">
+            <h4 className="text-lg font-semibold text-white mb-6">
+              Current Project Details
+            </h4>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
+              <div className="bg-white/5 rounded-xl p-4">
+                <span className="text-white/70 text-sm">Framework:</span>
+                <div
+                  data-testid="text-framework"
+                  className="font-semibold text-white text-lg mt-1"
+                >
+                  {currentJob.framework}
+                </div>
               </div>
-              <div>
-                <span className="text-muted-foreground">Language:</span>
-                <div data-testid="text-language" className="font-medium">{currentJob.language}</div>
+              <div className="bg-white/5 rounded-xl p-4">
+                <span className="text-white/70 text-sm">Language:</span>
+                <div
+                  data-testid="text-language"
+                  className="font-semibold text-white text-lg mt-1"
+                >
+                  {currentJob.language}
+                </div>
               </div>
-              <div>
-                <span className="text-muted-foreground">Started:</span>
-                <div data-testid="text-started" className="font-medium">
-                  {currentJob.createdAt && new Date(currentJob.createdAt).toLocaleTimeString()}
+              <div className="bg-white/5 rounded-xl p-4">
+                <span className="text-white/70 text-sm">Started:</span>
+                <div
+                  data-testid="text-started"
+                  className="font-semibold text-white text-lg mt-1"
+                >
+                  {currentJob.createdAt &&
+                    new Date(currentJob.createdAt).toLocaleTimeString()}
                 </div>
               </div>
             </div>
-            <div className="mt-3">
-              <span className="text-muted-foreground">Requirements:</span>
-              <div data-testid="text-requirements" className="text-sm mt-1 text-muted-foreground line-clamp-2">
+            <div className="mt-6 bg-white/5 rounded-xl p-4">
+              <span className="text-white/70 text-sm">Requirements:</span>
+              <div
+                data-testid="text-requirements"
+                className="text-sm mt-2 text-white/90 line-clamp-3"
+              >
                 {currentJob.requirements}
               </div>
             </div>
-          </CardContent>
-        </Card>
-      )}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
