@@ -84,7 +84,7 @@ CrewCodeGen Live is a professional, production-ready web application that allows
 
     The `my.env` file should contain:
     ```
-    OPENAI_API_KEY="csk-fd9554wf4jdn99yd8wd5j3cyhcwmn53f8vt8nwn9h5449ek5"
+    OPENAI_API_KEY="XXXXXXXXXXXXXXXXXXXXXXXXX"
     OPENAI_MODEL_NAME="llama-4-maverick-17b-128e-instruct"
     OPENAI_API_BASE="https://api.cerebras.com/v1"
     ```
