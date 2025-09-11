@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CrewCodeGen Live</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>CrewCodeGen Live</h1>
+            <p>Enter your software requirements and watch the AI crew build it in real-time.</p>
+        </header>
+
+        <main>
+            <div class="input-section">
+                <h2>1. Enter Your Requirements</h2>
+                <textarea id="requirement-input" placeholder="e.g., Create a Python function that calculates the factorial of a number."></textarea>
+                <button id="generate-btn">Generate Code</button>
+            </div>
+
+            <div class="output-section">
+                <h2>2. Live Progress</h2>
+                <div class="progress-container">
+                    <div id="logs" class="log-panel">
+                        <h3>Agent Conversation Log</h3>
+                        <div id="log-messages" class="log-messages"></div>
+                    </div>
+                    <div id="result" class="result-panel">
+                        <h3>Final Result</h3>
+                        <pre id="result-code"></pre>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>Powered by crewAI and Cerebras</p>
+        </footer>
+    </div>
+
+    <script src="js/main.js"></script>
+</body>
+</html>

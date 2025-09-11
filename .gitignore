@@ -106,3 +106,8 @@ vite.config.ts.*
 
 # Docker
 .dockerignore
+
+# Python
+backend/venv/
+__pycache__/
+*.pyc
