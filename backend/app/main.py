@@ -1,16 +1,15 @@
+import os
 import socketio
 import logging
 from fastapi import FastAPI
 from socketio import ASGIApp
 from .crew import CodeGenerationCrew
 
-
 # --- FastAPI and Socket.IO Setup ---
 app = FastAPI()
 sio = socketio.AsyncServer(async_mode="asgi", cors_allowed_origins="*")
 socket_app = ASGIApp(sio)
 app.mount("/", socket_app)
-
 
 # --- Real-time Logging Handler ---
 class SocketIOHandler(logging.Handler):
@@ -21,17 +20,14 @@ class SocketIOHandler(logging.Handler):
 
     def emit(self, record):
         log_entry = self.format(record)
-        # This is called from a different thread, so we use the server's emit
+        # This is called from a different thread, so we need to use the server's emit
         self.sio_server.emit("log", {"data": log_entry}, room=self.sid)
-
 
 # --- Background Crew Task ---
 def run_crew_task(sid, requirement, sio_server):
     """Runs the crew in a background task."""
     handler = SocketIOHandler(sid, sio_server)
-    formatter = logging.Formatter(
-        '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-    )
+    formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
     handler.setFormatter(formatter)
 
     crew_logger = logging.getLogger("crewai")
@@ -48,18 +44,15 @@ def run_crew_task(sid, requirement, sio_server):
     finally:
         crew_logger.removeHandler(handler)
 
-
 # --- Socket.IO Event Handlers ---
 @sio.event
 async def connect(sid, environ):
     print(f"Socket.IO connected: {sid}")
     await sio.emit("log", {"data": "Welcome to CrewCodeGen Live!"}, room=sid)
 
-
 @sio.event
 async def disconnect(sid):
     print(f"Socket.IO disconnected: {sid}")
-
 
 @sio.event
 async def start_generation(sid, data):
@@ -68,15 +61,10 @@ async def start_generation(sid, data):
         await sio.emit("log", {"data": "Error: Requirement is missing."}, room=sid)
         return
 
-    await sio.emit(
-        "log",
-        {"data": f"Starting code generation for: {requirement}"},
-        room=sid
-    )
+    await sio.emit("log", {"data": f"Starting code generation for: {requirement}"}, room=sid)
 
     # Run the crew in a background task
     sio.start_background_task(run_crew_task, sid, requirement, sio)
-
 
 # --- Uvicorn Runner ---
 if __name__ == "__main__":

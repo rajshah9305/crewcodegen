@@ -2,7 +2,6 @@ from crewai import Crew, Process
 from .agents import CrewCodeGenAgents
 from .tasks import CrewCodeGenTasks
 
-
 class CodeGenerationCrew:
     def __init__(self, requirement):
         self.requirement = requirement
@@ -27,7 +26,7 @@ class CodeGenerationCrew:
             agents=[product_manager, software_architect, developer, qa_tester],
             tasks=[req_analysis, arch_design, code_dev, test_dev],
             process=Process.sequential,
-            verbose=True,
+            verbose=2,
         )
 
         result = crew.kickoff()
