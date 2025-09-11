@@ -178,3 +178,111 @@ io.on('connection', (socket) => {
     connectedAt: new Date(),
     lastActivity: new Date()
   });
+
+  // Send connection confirmation
+  socket.emit('connection_established', {
+    clientId,
+    status: 'connected',
+    timestamp: new Date().toISOString()
+  });
+
+  // Handle client disconnection
+  socket.on('disconnect', (reason) => {
+    logger.info(`Client disconnected: ${clientId}, reason: ${reason}`);
+    activeConnections.delete(clientId);
+  });
+
+  // Handle ping/pong for connection health
+  socket.on('ping', () => {
+    const connection = activeConnections.get(clientId);
+    if (connection) {
+      connection.lastActivity = new Date();
+      socket.emit('pong', { timestamp: new Date().toISOString() });
+    }
+  });
+
+  // Update last activity on any message
+  socket.onAny(() => {
+    const connection = activeConnections.get(clientId);
+    if (connection) {
+      connection.lastActivity = new Date();
+    }
+  });
+});
+
+// Code generation service event handlers
+codeGenerationService.on('generation_started', (data) => {
+  io.emit('generation_started', {
+    type: 'generation_started',
+    data,
+    timestamp: new Date().toISOString()
+  });
+});
+
+codeGenerationService.on('agent_started', (data) => {
+  io.emit('agent_started', {
+    type: 'agent_started',
+    data,
+    timestamp: new Date().toISOString()
+  });
+});
+
+codeGenerationService.on('agent_completed', (data) => {
+  io.emit('agent_completed', {
+    type: 'agent_completed',
+    data,
+    timestamp: new Date().toISOString()
+  });
+});
+
+codeGenerationService.on('generation_completed', (data) => {
+  io.emit('generation_completed', {
+    type: 'generation_completed',
+    data,
+    timestamp: new Date().toISOString()
+  });
+});
+
+codeGenerationService.on('generation_failed', (data) => {
+  io.emit('generation_failed', {
+    type: 'generation_failed',
+    data,
+    timestamp: new Date().toISOString()
+  });
+});
+
+// Graceful shutdown
+process.on('SIGTERM', () => {
+  logger.info('SIGTERM received, shutting down gracefully');
+  
+  httpServer.close(() => {
+    logger.info('Server closed');
+    process.exit(0);
+  });
+});
+
+process.on('SIGINT', () => {
+  logger.info('SIGINT received, shutting down gracefully');
+  
+  httpServer.close(() => {
+    logger.info('Server closed');
+    process.exit(0);
+  });
+});
+
+// Start server
+const PORT = parseInt(process.env.PORT || '5000', 10);
+
+httpServer.listen(PORT, () => {
+  logger.info(`🚀 CrewCodeGen Live server running on port ${PORT}`);
+  logger.info(`📝 Environment: ${process.env.NODE_ENV || 'development'}`);
+  logger.info(`🔗 WebSocket server ready for connections`);
+  
+  if (process.env.CEREBRAS_API_KEY) {
+    logger.info(`🤖 Cerebras API integration: ENABLED`);
+  } else {
+    logger.warn(`🤖 Cerebras API integration: DISABLED (simulation mode)`);
+  }
+});
+
+export default app;
