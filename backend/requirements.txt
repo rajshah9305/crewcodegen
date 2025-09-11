@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+python-socketio
+python-dotenv
+crewai
+crewai[tools]
+langchain-openai
+flake8

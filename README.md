@@ -1,141 +1,115 @@
 # CrewCodeGen Live
 
-A professional AI-powered code generation platform with multi-agent workflows. This is a simplified, production-ready version focused on core functionality.
+CrewCodeGen Live is a professional, production-ready web application that allows users to enter high-level software requirements in natural language through an interactive web interface. The backend then uses a team of crewAI agents, powered by the Cerebras large language model, to generate the code. The key feature of this application is its live interface: the user can see the agents' workflow and progress in real-time.
 
-## 🚀 Quick Start
+## Features
 
-### Prerequisites
+*   **Interactive Web Interface:** A clean and modern UI to enter software requirements.
+*   **Real-time Progress:** Live streaming of the AI agents' conversation and task progress using WebSockets.
+*   **AI-Powered Code Generation:** A team of four specialized `crewAI` agents (Product Manager, Software Architect, Developer, and QA Tester) collaborate to generate code.
+*   **Cerebras LLM Integration:** Powered by the `llama-4-maverick-17b-128e-instruct` model from Cerebras.
+*   **Scalable Backend:** Built with FastAPI, a modern, high-performance Python web framework.
 
-- Node.js 18+
-- npm or yarn
+## Technology Stack
 
-### Installation
+*   **Backend:**
+    *   Python 3
+    *   FastAPI
+    *   `crewAI` & `crewAI[tools]`
+    *   `python-socketio`
+    *   `uvicorn`
+    *   `python-dotenv`
+    *   `langchain-openai` (for Cerebras integration)
+*   **Frontend:**
+    *   HTML5
+    *   CSS3
+    *   JavaScript (ES6+)
+    *   Socket.IO Client
 
-1. **Clone and install**
-
-   ```bash
-   git clone <repository-url>
-   cd BuildIt
-   npm install
-   ```
-
-2. **Start development server**
-
-   ```bash
-   npm run dev
-   ```
-
-3. **Open your browser**
-   Navigate to `http://localhost:3000`
-
-## 🏗️ Architecture
-
-### Tech Stack
-
-- **Frontend**: React 18 + TypeScript + Tailwind CSS
-- **Backend**: Node.js + Express + TypeScript
-- **AI Integration**: Cerebras API with mock fallback
-- **Real-time**: WebSocket communication
-- **Storage**: In-memory (production-ready)
-
-### Core Features
-
-- Multi-agent AI code generation
-- Real-time progress tracking
-- User authentication
-- WebSocket live updates
-- Responsive UI design
-
-## 📁 Project Structure
+## Project Structure
 
 ```
-BuildIt/
-├── client/                 # React frontend
-│   ├── src/
-│   │   ├── components/     # UI components
-│   │   ├── pages/         # Page components
-│   │   ├── hooks/         # Custom hooks
-│   │   └── lib/           # Utilities
-│   └── index.html
-├── server/                 # Express backend
-│   ├── auth/              # Authentication
-│   ├── services/          # Business logic
-│   └── index.ts           # Server entry
-├── shared/                 # Shared types
-│   └── schema.ts
-├── package.json
-├── vite.config.ts
-└── tailwind.config.ts
+/
+|-- backend/
+|   |-- app/
+|   |   |-- __init__.py
+|   |   |-- main.py         # FastAPI & Socket.IO server
+|   |   |-- crew.py         # crewAI crew assembly
+|   |   |-- agents.py       # crewAI agent definitions
+|   |   |-- tasks.py        # crewAI task definitions
+|   |   `-- utils/
+|   |-- requirements.txt    # Python dependencies
+|   |-- my.env              # Environment variables (was .env)
+|   `-- venv/               # Python virtual environment
+|-- frontend/
+|   |-- index.html
+|   |-- css/
+|   |   `-- style.css
+|   |-- js/
+|   |   `-- main.js
+|-- README.md
 ```
 
-## 🔧 Available Scripts
+## Setup and Running the Application
 
-- `npm run dev` - Start development server
-- `npm run build` - Build for production
-- `npm start` - Start production server
-- `npm run check` - Run TypeScript check
+### Backend Setup
 
-## 🔐 Authentication
+1.  **Navigate to the backend directory:**
+    ```bash
+    cd backend
+    ```
 
-The application includes a complete authentication system:
+2.  **Create a Python virtual environment:**
+    ```bash
+    python3 -m venv venv
+    ```
 
-- User registration and login
-- JWT-based authentication
-- Password security with bcrypt
-- Session management
+3.  **Activate the virtual environment:**
+    *   On macOS and Linux:
+        ```bash
+        source venv/bin/activate
+        ```
+    *   On Windows:
+        ```bash
+        venv\Scripts\activate
+        ```
 
-## 🤖 AI Agent System
+4.  **Install the dependencies:**
+    ```bash
+    pip install -r requirements.txt
+    ```
 
-The application simulates a team of AI agents:
+5.  **Configure Environment Variables:**
+    This project uses a file named `my.env` in the `backend` directory to store environment variables. This was due to limitations in the development environment with `.env` files. You can rename it to `.env` if you prefer, but make sure to update the path in `backend/app/agents.py`.
 
-1. **Project Manager**: Analyzes requirements
-2. **Solution Architect**: Designs architecture
-3. **Backend Developer**: Writes server code
-4. **Frontend Developer**: Creates UI
-5. **DevOps Engineer**: Handles deployment
-6. **QA Engineer**: Writes tests
-7. **Technical Writer**: Creates documentation
+    The `my.env` file should contain:
+    ```
+    OPENAI_API_KEY="csk-fd9554wf4jdn99yd8wd5j3cyhcwmn53f8vt8nwn9h5449ek5"
+    OPENAI_MODEL_NAME="llama-4-maverick-17b-128e-instruct"
+    OPENAI_API_BASE="https://api.cerebras.com/v1"
+    ```
 
-## 🚀 Deployment
+6.  **Run the backend server:**
+    From the `backend` directory, run the following command:
+    ```bash
+    uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    ```
+    The server should now be running on `http://localhost:8000`.
 
-### Docker
+### Frontend Setup
 
-```bash
-docker-compose up --build
-```
+1.  **Open the `index.html` file:**
+    Navigate to the `frontend` directory and open the `index.html` file in your web browser.
 
-### Production
+    You can usually do this by double-clicking the file or by using a command like:
+    *   On macOS: `open frontend/index.html`
+    *   On Linux: `xdg-open frontend/index.html`
 
-```bash
-npm run build
-npm start
-```
+## How to Use
 
-## 📊 Environment Variables
-
-| Variable             | Description          | Required | Default     |
-| -------------------- | -------------------- | -------- | ----------- |
-| `PORT`               | Server port          | No       | 5000        |
-| `NODE_ENV`           | Environment          | No       | development |
-| `JWT_SECRET`         | JWT signing secret   | Yes      | -           |
-| `JWT_REFRESH_SECRET` | Refresh token secret | Yes      | -           |
-| `CEREBRAS_API_KEY`   | Cerebras API key     | No       | -           |
-
-## 🎯 Features
-
-- ✅ Multi-agent AI code generation
-- ✅ Real-time progress tracking
-- ✅ User authentication system
-- ✅ WebSocket communication
-- ✅ Responsive UI design
-- ✅ Production-ready backend
-- ✅ TypeScript throughout
-- ✅ Modern React patterns
-
-## 📝 License
-
-MIT License
-
----
-
-**Built with ❤️ using modern web technologies**
+1.  Make sure the backend server is running.
+2.  Open `frontend/index.html` in your browser.
+3.  Enter your software requirement in the text area (e.g., "Create a Python function that calculates the Fibonacci sequence.").
+4.  Click the "Generate Code" button.
+5.  Watch the agent conversation log for real-time updates.
+6.  The final generated code and test suite will appear in the "Final Result" panel.
