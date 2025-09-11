@@ -1,7 +1,17 @@
+# Core FastAPI and server dependencies
 fastapi
 uvicorn
+
+# WebSocket support
 python-socketio
+
+# Environment configuration
 python-dotenv
+
+# AI/ML and agent frameworks
 crewai
 crewai[tools]
 langchain-openai
+
+# Development and code quality tools
+flake8
